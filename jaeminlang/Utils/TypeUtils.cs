@@ -38,7 +38,7 @@ namespace jaeminlang.Utils
 
         public static bool IsExpression(string n)
         {
-            return !string.IsNullOrEmpty(n) && n[0] is '+' or '-' or '/' or '*' or '^';
+            return !string.IsNullOrEmpty(n) && n[0] is '+' or '-' or '/' or '*' or '^' or '$' or '~';
         }
 
         public static bool IsStringLiteral(string token)

@@ -170,6 +170,8 @@ namespace jaeminlang
                     '*' => origin * valueToCalc,
                     '/' => origin / valueToCalc,
                     '^' => Math.Pow(origin, valueToCalc),
+                    '$' => origin,
+                    '~' => Math.Round(origin, 0),
                     _ => throw new ArgumentException("이런 수식은 안산에도 없어;;")
                 };
                 SetTargetValue(key, result);
