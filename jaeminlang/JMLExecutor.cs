@@ -1,3 +1,5 @@
+using jaeminlang.Utils;
+
 namespace jaeminlang
 {
     internal sealed class JMLExecutor
@@ -70,9 +72,9 @@ namespace jaeminlang
             if (args.Length < 2)
                 throw new NullReferenceException("안산에 인수가 없잖아;;");
 
-            object?[] values = Utils.ResolveOutputValues(args.AsSpan(1), functionExists, invokeFunction);
-            string output = string.Concat(values.Select(Utils.FormatOutputValue));
-            Utils.WriteOutput(output);
+            object?[] values = VariableUtils.ResolveOutputValues(args.AsSpan(1), functionExists, invokeFunction);
+            string output = string.Concat(values.Select(FormatUtils.FormatOutputValue));
+            ConsoleUtils.WriteOutput(output);
         }
 
         public void ExecuteInputNumber()
@@ -107,7 +109,7 @@ namespace jaeminlang
 
             if (key.StartsWith('{') && key.EndsWith('}'))
             {
-                Utils.SetDictionaryValue(key[1..^1], valueTokens);
+                DictionaryUtils.SetDictionaryValue(key[1..^1], valueTokens);
                 return;
             }
 
@@ -116,13 +118,13 @@ namespace jaeminlang
 
             if (key.StartsWith('[') && key.EndsWith(']'))
             {
-                Utils.SetArrayValue(key[1..^1], valueTokens);
+                ArrayUtils.SetArrayValue(key[1..^1], valueTokens);
                 return;
             }
 
-            if (Utils.LooksLikeFunctionCall(valueTokens, functionExists))
+            if (VariableUtils.LooksLikeFunctionCall(valueTokens, functionExists))
             {
-                object?[] returned = Utils.InvokeFunctionTokens(valueTokens, invokeFunction);
+                object?[] returned = VariableUtils.InvokeFunctionTokens(valueTokens, invokeFunction);
                 if (returned.Length != 1)
                     throw new ArgumentException("변수에는 값 하나만 넣어야지;;");
 
@@ -134,7 +136,7 @@ namespace jaeminlang
                 throw new ArgumentException("변수에 값은 하나만 줘야지;;");
 
             string data = valueTokens[0];
-            if (Utils.IsExpression(data))
+            if (TypeUtils.IsExpression(data))
             {
                 char exp = data[0];
                 string operand = data[1..];
@@ -145,21 +147,21 @@ namespace jaeminlang
                     if (exp is not '+' and not '-')
                         throw new ArgumentException("새 변수는 +나 -로만 초기화할 수 있잖아;;");
 
-                    double initialValue = Utils.ResolveNumberValue(operand);
+                    double initialValue = VariableUtils.ResolveNumberValue(operand);
                     Variables.SetValue(key, exp == '-' ? -initialValue : initialValue);
                     return;
                 }
 
-                object? current = collectionTarget ? Utils.ResolveCollectionItemValue(key) : Variables.GetValue(key);
+                object? current = collectionTarget ? CollectionUtils.ResolveCollectionItemValue(key) : Variables.GetValue(key);
                 if (exp == '+' && current is string originString)
                 {
-                    object? valueToAppend = Utils.ResolveAssignableValue(operand);
-                    SetTargetValue(key, originString + Utils.FormatOutputValue(valueToAppend));
+                    object? valueToAppend = VariableUtils.ResolveAssignableValue(operand);
+                    SetTargetValue(key, originString + FormatUtils.FormatOutputValue(valueToAppend));
                     return;
                 }
 
-                double origin = collectionTarget ? Utils.ConvertToNumber(current, key + "은(는) 숫자가 아니잖아;;") : Utils.GetNumberValue(key);
-                double valueToCalc = Utils.ResolveNumberValue(operand);
+                double origin = collectionTarget ? FormatUtils.ConvertToNumber(current, key + "은(는) 숫자가 아니잖아;;") : VariableUtils.GetNumberValue(key);
+                double valueToCalc = VariableUtils.ResolveNumberValue(operand);
 
                 double result = exp switch
                 {
@@ -176,8 +178,8 @@ namespace jaeminlang
 
             if (key.Contains('.'))
             {
-                object? value = Utils.ResolveSingleValue(valueTokens, functionExists, invokeFunction);
-                Utils.SetCollectionItemValue(key, value);
+                object? value = VariableUtils.ResolveSingleValue(valueTokens, functionExists, invokeFunction);
+                CollectionUtils.SetCollectionItemValue(key, value);
                 return;
             }
 
@@ -190,13 +192,13 @@ namespace jaeminlang
                 return;
             }
 
-            Variables.SetValue(key, Utils.ResolveAssignableValue(data));
+            Variables.SetValue(key, VariableUtils.ResolveAssignableValue(data));
         }
 
         private static void SetTargetValue(string key, object? value)
         {
             if (key.Contains('.'))
-                Utils.SetCollectionItemValue(key, value);
+                CollectionUtils.SetCollectionItemValue(key, value);
             else
                 Variables.SetValue(key, value);
         }
@@ -213,13 +215,13 @@ namespace jaeminlang
             string rawVal2 = args[2];
             string rawGoTo = args[3];
 
-            double val1 = Utils.ResolveNumberValue(rawVal1);
-            double val2 = Utils.ResolveNumberValue(rawVal2);
+            double val1 = VariableUtils.ResolveNumberValue(rawVal1);
+            double val2 = VariableUtils.ResolveNumberValue(rawVal2);
 
             if (!int.TryParse(rawGoTo, out int goTo))
                 throw new ArgumentException(rawGoTo + "은(는) 숫자가 아니잖아;;");
 
-            if (Math.Abs(val1 - val2) > Utils.NumericEpsilon)
+            if (Math.Abs(val1 - val2) > TypeUtils.NumericEpsilon)
                 repeat(goTo);
         }
 
@@ -228,7 +230,7 @@ namespace jaeminlang
             if (args.Length < 2)
                 throw new NullReferenceException("함수 이름은 있어야지;;");
 
-            Utils.InvokeFunctionTokens(args.AsSpan(1), invokeFunction);
+            VariableUtils.InvokeFunctionTokens(args.AsSpan(1), invokeFunction);
         }
 
         public void ExecuteImport()
@@ -244,7 +246,7 @@ namespace jaeminlang
 
         public void ExecuteReturn()
         {
-            object?[] values = Utils.ResolveReturnValues(args.AsSpan(1), functionExists, invokeFunction);
+            object?[] values = VariableUtils.ResolveReturnValues(args.AsSpan(1), functionExists, invokeFunction);
             throw new JMLReturnSignal(values);
         }
 
@@ -253,9 +255,9 @@ namespace jaeminlang
             if (args.Length < 5)
                 throw new NullReferenceException("콜라 인수가 부족하잖아;;");
 
-            double val1 = Utils.ResolveNumberValue(args[1]);
+            double val1 = VariableUtils.ResolveNumberValue(args[1]);
             string op = args[2];
-            double val2 = Utils.ResolveNumberValue(args[3]);
+            double val2 = VariableUtils.ResolveNumberValue(args[3]);
             string saveTo = args[4];
             double value;
 
@@ -268,7 +270,7 @@ namespace jaeminlang
                     value = (val1 == 1 || val2 == 1) ? 1d : 0d;
                     break;
                 case "=":
-                    value = Utils.NumbersEqual(val1, val2) ? 1d : 0d;
+                    value = TypeUtils.NumbersEqual(val1, val2) ? 1d : 0d;
                     break;
                 case "<":
                     value = (val1 < val2) ? 1d : 0d;
@@ -288,7 +290,7 @@ namespace jaeminlang
             if (args.Length < 3)
                 throw new NullReferenceException("샤갈 인수가 부족하잖아;;");
 
-            double val = Utils.ResolveNumberValue(args[1]);
+            double val = VariableUtils.ResolveNumberValue(args[1]);
             string toSave = args[2];
 
             Variables.SetValue(toSave, val == 1 ? 0d : 1d);

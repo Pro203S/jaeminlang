@@ -1,3 +1,5 @@
+using jaeminlang.Utils;
+
 namespace jaeminlang
 {
     class Program
@@ -10,7 +12,7 @@ namespace jaeminlang
             }
             catch (Exception e)
             {
-                Utils.HandleError(e);
+                ConsoleUtils.HandleError(e);
                 return 1;
             }
         }
@@ -46,7 +48,7 @@ namespace jaeminlang
                     }
                     catch (Exception e)
                     {
-                        Utils.HandleError(e);
+                        ConsoleUtils.HandleError(e);
                     }
                 }
             }
@@ -59,14 +61,14 @@ namespace jaeminlang
 
             if (args[0].StartsWith('-'))
             {
-                Utils.HandleError("아니;; 모르는 옵션이잖아;;");
+                ConsoleUtils.HandleError("아니;; 모르는 옵션이잖아;;");
                 return 1;
             }
 
             string jmlFilePath = args[0];
             if (!File.Exists(jmlFilePath))
             {
-                Utils.HandleError("아니;; 파일을 왜 안주냐고;;");
+                ConsoleUtils.HandleError("아니;; 파일을 왜 안주냐고;;");
                 return 1;
             }
 

@@ -1,4 +1,4 @@
-using static jaeminlang.Utils;
+using jaeminlang.Utils;
 
 namespace jaeminlang
 {
@@ -13,7 +13,7 @@ namespace jaeminlang
         public JMLParser(string filepath)
         {
             _filepath = Path.GetFullPath(filepath);
-            _commands = File.ReadLines(_filepath).Select(line => ShouldSkipLine(line) ? [] : GetArguments(line)).ToArray();
+            _commands = File.ReadLines(_filepath).Select(line => ParseUtils.ShouldSkipLine(line) ? [] : ParseUtils.GetArguments(line)).ToArray();
         }
 
         public void Run()
@@ -104,7 +104,7 @@ namespace jaeminlang
                     }
 
                     if (allowReturn && args[0] == "음...")
-                        return ResolveReturnValues(args.AsSpan(1), Functions.Contains, InvokeFunction);
+                        return VariableUtils.ResolveReturnValues(args.AsSpan(1), Functions.Contains, InvokeFunction);
 
                     if (!executor.Execute(args))
                         throw new ArgumentException("아니 " + args[0] + "은(는) 안산에도 없는 명령언데;;");
@@ -122,7 +122,7 @@ namespace jaeminlang
                     if (allowReturn)
                         throw;
 
-                    HandleError(e);
+                    ConsoleUtils.HandleError(e);
                     Environment.Exit(1);
                 }
             }
@@ -143,7 +143,7 @@ namespace jaeminlang
 
             object?[] resolvedArgs = new object?[rawArgs.Length];
             for (int i = 0; i < rawArgs.Length; i++)
-                resolvedArgs[i] = ResolveAssignableValue(rawArgs[i]);
+                resolvedArgs[i] = VariableUtils.ResolveAssignableValue(rawArgs[i]);
             Variables.PushScope();
             try
             {
@@ -176,7 +176,7 @@ namespace jaeminlang
 
         private string ResolveImportPath(string rawPath)
         {
-            string path = IsStringLiteral(rawPath)
+            string path = TypeUtils.IsStringLiteral(rawPath)
                 ? rawPath[1..^1]
                 : rawPath;
 

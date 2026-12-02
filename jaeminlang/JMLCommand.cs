@@ -1,4 +1,4 @@
-using static jaeminlang.Utils;
+using jaeminlang.Utils;
 
 namespace jaeminlang
 {
@@ -13,7 +13,7 @@ namespace jaeminlang
         public JMLCommand(string raw, Action<int>? repeat, Func<string, string[], object?[]>? invokeFunction = null, Func<string, bool>? functionExists = null, Action<string>? importLibrary = null)
         {
             rawCmd = raw;
-            args = GetArguments(raw);
+            args = ParseUtils.GetArguments(raw);
             cmdName = args.Length == 0 ? "" : args[0];
             executor = new JMLExecutor(args, repeat, invokeFunction, functionExists, importLibrary);
         }
