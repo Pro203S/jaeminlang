@@ -77,7 +77,7 @@ namespace jaeminlang.Utils
                     return i;
             }
 
-            throw new ArgumentException("함수 끝에 음... 이 없잖아;;");
+            throw new ArgumentException("함수를 못끝내노");
         }
     }
 }

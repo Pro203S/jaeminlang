@@ -26,7 +26,7 @@ namespace jaeminlang
         public static void PopScope()
         {
             if (scopes.Count == 1)
-                throw new InvalidOperationException("전역 스코프는 지우면 안되지;;");
+                throw new InvalidOperationException("전역 스코프는 못지운다;;");
 
             scopes.RemoveAt(scopes.Count - 1);
         }

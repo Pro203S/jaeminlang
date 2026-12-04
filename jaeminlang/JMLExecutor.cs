@@ -70,7 +70,7 @@ namespace jaeminlang
         public void ExecuteOutput()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("안산에 인수가 없잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             object?[] values = VariableUtils.ResolveOutputValues(args.AsSpan(1), functionExists, invokeFunction);
             string output = string.Concat(values.Select(FormatUtils.FormatOutputValue));
@@ -80,18 +80,24 @@ namespace jaeminlang
         public void ExecuteInputNumber()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("재민에 인수가 없잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
-            string key = args[1];
-            double data = Convert.ToInt64(Console.ReadLine());
+            string[] values = (Console.ReadLine() ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (values.Length != args.Length - 1)
+            {
+                ConsoleUtils.HandleError("엄 갯수 안맞는건 좀");
+                Environment.Exit(1);
+            }
 
-            Variables.SetValue(key, data);
+            double[] numbers = Array.ConvertAll(values, value => (double)Convert.ToInt64(value));
+            for (int i = 0; i < numbers.Length; i++)
+                Variables.SetValue(args[i + 1], numbers[i]);
         }
 
         public void ExecuteInputString()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("재민에 인수가 없잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             string key = args[1];
             string? data = Console.ReadLine();
@@ -102,7 +108,7 @@ namespace jaeminlang
         public void ExecuteVariable()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("변수에 값은 줘야지;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             string key = args[1];
             ReadOnlySpan<string> valueTokens = args.AsSpan(2);
@@ -114,7 +120,7 @@ namespace jaeminlang
             }
 
             if (valueTokens.Length == 0)
-                throw new NullReferenceException("변수에 값은 줘야지;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             if (key.StartsWith('[') && key.EndsWith(']'))
             {
@@ -126,14 +132,14 @@ namespace jaeminlang
             {
                 object?[] returned = VariableUtils.InvokeFunctionTokens(valueTokens, invokeFunction);
                 if (returned.Length != 1)
-                    throw new ArgumentException("변수에는 값 하나만 넣어야지;;");
+                    throw new ArgumentException("변수에는 값 하나만 들어간다;;");
 
                 SetTargetValue(key, returned[0]);
                 return;
             }
 
             if (valueTokens.Length != 1)
-                throw new ArgumentException("변수에 값은 하나만 줘야지;;");
+                throw new ArgumentException("엄 키워드에 인수가 없노");
 
             string data = valueTokens[0];
             if (TypeUtils.IsExpression(data))
@@ -145,7 +151,7 @@ namespace jaeminlang
                 if (!collectionTarget && !Variables.ContainsKey(key))
                 {
                     if (exp is not '+' and not '-')
-                        throw new ArgumentException("새 변수는 +나 -로만 초기화할 수 있잖아;;");
+                        throw new ArgumentException("엄 아니 새 변수는 + 아님 -로 초기화 할 수 있다;;");
 
                     double initialValue = VariableUtils.ResolveNumberValue(operand);
                     Variables.SetValue(key, exp == '-' ? -initialValue : initialValue);
@@ -160,7 +166,7 @@ namespace jaeminlang
                     return;
                 }
 
-                double origin = collectionTarget ? FormatUtils.ConvertToNumber(current, key + "은(는) 숫자가 아니잖아;;") : VariableUtils.GetNumberValue(key);
+                double origin = collectionTarget ? FormatUtils.ConvertToNumber(current, key + "은(는) 숫자가 아니다;;") : VariableUtils.GetNumberValue(key);
                 double valueToCalc = VariableUtils.ResolveNumberValue(operand);
 
                 double result = exp switch
@@ -172,7 +178,7 @@ namespace jaeminlang
                     '^' => Math.Pow(origin, valueToCalc),
                     '$' => origin,
                     '~' => Math.Round(origin, 0),
-                    _ => throw new ArgumentException("이런 수식은 안산에도 없어;;")
+                    _ => throw new ArgumentException("엄 이 수식 뭐죠? 줴줴이야")
                 };
                 SetTargetValue(key, result);
                 return;
@@ -211,7 +217,7 @@ namespace jaeminlang
                 return;
 
             if (args.Length < 4)
-                throw new NullReferenceException("러스트 인수가 부족하잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             string rawVal1 = args[1];
             string rawVal2 = args[2];
@@ -221,7 +227,7 @@ namespace jaeminlang
             double val2 = VariableUtils.ResolveNumberValue(rawVal2);
 
             if (!int.TryParse(rawGoTo, out int goTo))
-                throw new ArgumentException(rawGoTo + "은(는) 숫자가 아니잖아;;");
+                throw new ArgumentException(rawGoTo + "엄 숫자가 아니노!! 줴줴이야");
 
             if (Math.Abs(val1 - val2) > TypeUtils.NumericEpsilon)
                 repeat(goTo);
@@ -230,7 +236,7 @@ namespace jaeminlang
         public void ExecuteFunctionCall()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("함수 이름은 있어야지;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             VariableUtils.InvokeFunctionTokens(args.AsSpan(1), invokeFunction);
         }
@@ -238,10 +244,10 @@ namespace jaeminlang
         public void ExecuteImport()
         {
             if (args.Length < 2)
-                throw new NullReferenceException("파일 경로는 있어야지;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             if (importLibrary == null)
-                throw new InvalidOperationException("여기서는 팝콘을 불러올 수가 없잖아;;");
+                throw new InvalidOperationException("여기선 팝콘 못불러온다");
 
             importLibrary(args[1]);
         }
@@ -255,7 +261,7 @@ namespace jaeminlang
         public void ExecuteLogicalOperate()
         {
             if (args.Length < 5)
-                throw new NullReferenceException("콜라 인수가 부족하잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             double val1 = VariableUtils.ResolveNumberValue(args[1]);
             string op = args[2];
@@ -281,7 +287,7 @@ namespace jaeminlang
                     value = (val1 > val2) ? 1d : 0d;
                     break;
                 default:
-                    throw new ArgumentException($"어이쿠 {op} 연산자가 뭐야");
+                    throw new ArgumentException($"엄 이 연산자는 뭔지 모르겠노");
             }
 
             Variables.SetValue(saveTo, value);
@@ -290,7 +296,7 @@ namespace jaeminlang
         public void ExecuteNot()
         {
             if (args.Length < 3)
-                throw new NullReferenceException("샤갈 인수가 부족하잖아;;");
+                throw new NullReferenceException("엄 키워드에 인수가 없노");
 
             double val = VariableUtils.ResolveNumberValue(args[1]);
             string toSave = args[2];

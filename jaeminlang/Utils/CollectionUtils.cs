@@ -6,7 +6,7 @@ namespace jaeminlang.Utils
         {
             (string collectionName, string[] members) = ParseCollectionAccess(token);
             if (!Variables.TryGetValue(collectionName, out object? current))
-                throw new ArgumentNullException(collectionName + "이(가) 정의가 안됐잖아;;");
+                throw new ArgumentNullException(paramName: null, message: collectionName + "이(가) 정의가 안됐노루;;");
 
             foreach (string member in members)
             {
@@ -20,7 +20,7 @@ namespace jaeminlang.Utils
         {
             (string collectionName, string[] members) = ParseCollectionAccess(token);
             if (!Variables.TryGetValue(collectionName, out object? current))
-                throw new ArgumentNullException(collectionName + "이(가) 정의가 안됐잖아;;");
+                throw new ArgumentNullException(paramName: null, message: collectionName + "이(가) 정의가 안됐노루;;");
 
             for (int i = 0; i < members.Length - 1; i++)
             {
@@ -34,7 +34,7 @@ namespace jaeminlang.Utils
         {
             string[] parts = token.Split('.');
             if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[0]))
-                throw new InvalidCastException("컬렉션 접근이 이상하잖아;;");
+                throw new InvalidCastException("컬렉션 접근 잘못했다");
 
             return (parts[0], parts[1..]);
         }

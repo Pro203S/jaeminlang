@@ -38,7 +38,7 @@ namespace jaeminlang
 
                         if (line.StartsWith("러스트"))
                         {
-                            Console.WriteLine("여기서 러스트는 못쓰긴해");
+                            Console.WriteLine("여기서 러스트 못쓴다");
                             continue;
                         }
 
@@ -61,14 +61,14 @@ namespace jaeminlang
 
             if (args[0].StartsWith('-'))
             {
-                ConsoleUtils.HandleError("아니;; 모르는 옵션이잖아;;");
+                ConsoleUtils.HandleError("엄 이 옵션은 안산에도 없다;;");
                 return 1;
             }
 
             string jmlFilePath = args[0];
             if (!File.Exists(jmlFilePath))
             {
-                ConsoleUtils.HandleError("아니;; 파일을 왜 안주냐고;;");
+                ConsoleUtils.HandleError("아니 하;; 파일을 왜 안주냐고;;");
                 return 1;
             }
 

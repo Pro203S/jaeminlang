@@ -6,8 +6,8 @@ namespace jaeminlang.Utils
     {
         public static object?[] GetArrayValue(string key)
         {
-            object? raw = Variables.GetValue(key) ?? throw new ArgumentNullException(key + "이(가) 정의가 안됐잖아;;");
-            return CollectionInternals.GetArrayValue(raw, key + "은(는) 배열이 아니잖아;;");
+            object? raw = Variables.GetValue(key) ?? throw new ArgumentNullException(paramName: null, message: key + "가 정의가 안됐노루");
+            return CollectionInternals.GetArrayValue(raw, key + "은(는) 배열이 아니노루");
         }
 
         public static void SetArrayValue(string key, string[] rawValues)
@@ -18,7 +18,7 @@ namespace jaeminlang.Utils
         public static void SetArrayValue(string key, ReadOnlySpan<string> rawValues)
         {
             if (string.IsNullOrWhiteSpace(key))
-                throw new ArgumentException("배열 이름이 비었잖아;;");
+                throw new ArgumentException("배열 이름 비었노");
 
             object?[] values = new object?[rawValues.Length];
             for (int i = 0; i < rawValues.Length; i++)
@@ -39,7 +39,7 @@ namespace jaeminlang.Utils
             for (int i = 0; i < indices.Length - 1; i++)
             {
                 object? next = CollectionInternals.GetArrayElement(array, indices[i]);
-                array = CollectionInternals.GetArrayValue(next, "배열 안에 배열이 있어야 하잖아;;");
+                array = CollectionInternals.GetArrayValue(next, "다차원 배열이 아니노루");
             }
 
             int lastIndex = indices[^1];
@@ -50,11 +50,11 @@ namespace jaeminlang.Utils
         public static object? ResolveArrayItemValue(string token)
         {
             (string arrayName, int[] indices) = ParseArrayAccess(token);
-            object? current = Variables.GetValue(arrayName) ?? throw new ArgumentNullException(arrayName + "이(가) 정의가 안됐잖아;;");
+            object? current = Variables.GetValue(arrayName) ?? throw new ArgumentNullException(paramName: null, message: "없는 변수 썼음 ㅁㅌㅊ?");
 
             foreach (int index in indices)
             {
-                object?[] array = CollectionInternals.GetArrayValue(current, "배열 접근이 이상하잖아;;");
+                object?[] array = CollectionInternals.GetArrayValue(current, "배열 접근이 이야 그냥 이야..");
                 current = CollectionInternals.GetArrayElement(array, index);
             }
 
@@ -65,7 +65,7 @@ namespace jaeminlang.Utils
         {
             string[] parts = token.Split('.');
             if (parts.Length < 2)
-                throw new InvalidCastException("어이쿠?? 넌 이게 딕셔너리냐?? 숫자를 적어야지;;");
+                throw new InvalidCastException("아 맞다 여기 숫자 적어야하지");
 
             List<int> indices = [];
             foreach (string part in parts.Skip(1))
@@ -82,11 +82,11 @@ namespace jaeminlang.Utils
                 return literalIndex;
 
             if (!Variables.TryGetValue(token, out object? rawIndex))
-                throw new ArgumentNullException(token + "이(가) 정의가 안됐잖아;;");
+                throw new ArgumentNullException(paramName: null, message: token + "이(가) 정의가 안됐노루;;");
 
-            double index = FormatUtils.ConvertToNumber(rawIndex, token + "은(는) 배열 인덱스로 쓸 수 있는 숫자가 아니잖아;;");
+            double index = FormatUtils.ConvertToNumber(rawIndex, token + "는 배열 인덱스로 못쓰노루;;");
             if (!double.IsFinite(index) || index != Math.Truncate(index) || index < int.MinValue || index > int.MaxValue)
-                throw new InvalidCastException(token + "은(는) 배열 인덱스로 쓸 수 있는 정수가 아니잖아;;");
+                throw new InvalidCastException(token + "는 배열 인덱스로 못쓰노루;;");
 
             return (int)index;
         }

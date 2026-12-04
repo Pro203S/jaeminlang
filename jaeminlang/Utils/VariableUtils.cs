@@ -7,7 +7,7 @@ namespace jaeminlang.Utils
             object? raw = Variables.GetValue(key);
 
             if (raw == null)
-                throw new NullReferenceException(key + " 변수에 값이 저장이 안되어있잖아;;");
+                throw new NullReferenceException(key + " 변수에 값이 없노");
 
             return raw switch
             {
@@ -24,9 +24,9 @@ namespace jaeminlang.Utils
                 return number;
 
             if (raw == null)
-                throw new ArgumentNullException(key + "이(가) 정의가 안됐잖아;;");
+                throw new ArgumentNullException(paramName: null, message: key + "는 무슨 변수인지 모르겠노");
 
-            return FormatUtils.ConvertToNumber(raw, key + "은(는) 숫자가 아니잖아;;");
+            return FormatUtils.ConvertToNumber(raw, "엄 숫자가 아니노!! 줴줴이야");
         }
 
         public static object? ResolveAssignableValue(string token)
@@ -44,7 +44,7 @@ namespace jaeminlang.Utils
                 return CollectionUtils.ResolveCollectionItemValue(token);
 
             if (!Variables.TryGetValue(token, out object? value))
-                throw new ArgumentNullException(token + "이(가) 정의가 안됐잖아;;");
+                throw new ArgumentNullException(paramName: null, message: "없는 변수 썼음 ㅁㅌㅊ?");
 
             return value;
         }
@@ -77,7 +77,7 @@ namespace jaeminlang.Utils
                 return number;
 
             if (token.Contains('.'))
-                return FormatUtils.ConvertToNumber(CollectionUtils.ResolveCollectionItemValue(token), token + "은(는) 숫자가 아니잖아;;");
+                return FormatUtils.ConvertToNumber(CollectionUtils.ResolveCollectionItemValue(token), token + "은(는) 숫자가 아니다;;");
 
             return GetNumberValue(token);
         }
@@ -90,13 +90,13 @@ namespace jaeminlang.Utils
             {
                 object?[] returned = InvokeFunctionTokens(tokens, invokeFunction);
                 if (returned.Length != 1)
-                    throw new ArgumentException("값은 하나여야지;;");
+                    throw new ArgumentException("값은 하나여야한다;;");
 
                 return returned[0];
             }
 
             if (tokens.Length != 1)
-                throw new ArgumentException("값은 하나여야지;;");
+                throw new ArgumentException("값은 하나여야한다;;");
 
             return ResolveAssignableValue(tokens[0]);
         }
@@ -151,7 +151,7 @@ namespace jaeminlang.Utils
         public static object?[] InvokeFunctionTokens(ReadOnlySpan<string> tokens, Func<string, string[], object?[]>? invokeFunction)
         {
             if (invokeFunction == null)
-                throw new InvalidOperationException("함수를 실행할 수가 없잖아;;");
+                throw new InvalidOperationException("함수를 실행할수가 없다;; 어카냐");
 
             return invokeFunction(tokens[0], tokens[1..].ToArray());
         }

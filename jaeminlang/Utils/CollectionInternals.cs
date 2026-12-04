@@ -23,12 +23,12 @@ namespace jaeminlang.Utils
             {
                 string key = ResolveDictionaryKey(member);
                 if (!dictionary.TryGetValue(key, out object? value))
-                    throw new KeyNotFoundException(key + " 키가 딕셔너리에 없잖아;;");
+                    throw new KeyNotFoundException(key + " 키가 딕셔너리에 없다");
 
                 return value;
             }
 
-            object?[] array = GetArrayValue(collection, "배열이나 딕셔너리가 아니잖아;;");
+            object?[] array = GetArrayValue(collection, "엄 이거 배열 딕셔너리 둘 다 아닌데?");
             return GetArrayElement(array, ArrayUtils.ResolveArrayIndex(member));
         }
 
@@ -40,7 +40,7 @@ namespace jaeminlang.Utils
                 return;
             }
 
-            object?[] array = GetArrayValue(collection, "배열이나 딕셔너리가 아니잖아;;");
+            object?[] array = GetArrayValue(collection, "엄 이거 배열 딕셔너리 둘 다 아닌데?");
             int index = ArrayUtils.ResolveArrayIndex(member);
             EnsureArrayIndex(array, index);
             array[index] = value;
@@ -50,7 +50,7 @@ namespace jaeminlang.Utils
         {
             string key = TypeUtils.IsStringLiteral(token) ? token[1..^1] : token;
             if (string.IsNullOrEmpty(key))
-                throw new ArgumentException("딕셔너리 키가 비었잖아;;");
+                throw new ArgumentException("딕셔너리 키가 비었노루");
 
             return key;
         }
@@ -64,7 +64,7 @@ namespace jaeminlang.Utils
         internal static void EnsureArrayIndex(object?[] array, int index)
         {
             if (index < 0 || index >= array.Length)
-                throw new IndexOutOfRangeException("배열 범위를 벗어났잖아;;");
+                throw new IndexOutOfRangeException("야 이거 배열 벗어났다;;");
         }
     }
 }

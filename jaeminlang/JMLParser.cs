@@ -50,7 +50,7 @@ namespace jaeminlang
 
                 if (args[0] == "팝콘")
                 {
-                    ImportLibrary(args.Length > 1 ? args[1] : throw new NullReferenceException("파일 경로는 있어야지;;"));
+                    ImportLibrary(args.Length > 1 ? args[1] : throw new NullReferenceException("엄 키워드에 인수가 없노"));
                     continue;
                 }
 
@@ -58,7 +58,7 @@ namespace jaeminlang
                     continue;
 
                 if (args.Length < 2)
-                    throw new NullReferenceException("함수 이름은 있어야지;;");
+                    throw new NullReferenceException("엄 키워드에 인수가 없노");
 
                 bool alreadyDefined = Functions.Contains(args[1]);
                 int returnLine = i + 1;
@@ -68,7 +68,7 @@ namespace jaeminlang
                 {
                     if (alreadyDefined)
                         continue;
-                    throw new ArgumentException("함수 끝에 음... 이 없잖아;;");
+                    throw new ArgumentException("함수를 못끝내노");
                 }
                 if (!alreadyDefined)
                 {
@@ -88,7 +88,7 @@ namespace jaeminlang
         private object?[] RunRange(int startIndex, int endIndex, bool allowReturn)
         {
             int i = startIndex;
-            JMLExecutor executor = new([], goTo => { if (goTo < 1 || goTo > _commands.Length) throw new ArgumentException("러스트 줄 번호가 파일 범위를 벗어났잖아;;"); i = goTo - 2; }, InvokeFunction, Functions.Contains, ImportLibrary);
+            JMLExecutor executor = new([], goTo => { if (goTo < 1 || goTo > _commands.Length) throw new ArgumentException("러스트 줄 번호가 넘어갔는데요? 아 줴줴이야"); i = goTo - 2; }, InvokeFunction, Functions.Contains, ImportLibrary);
             for (; i < endIndex; i++)
             {
                 try
@@ -107,7 +107,7 @@ namespace jaeminlang
                         return VariableUtils.ResolveReturnValues(args.AsSpan(1), Functions.Contains, InvokeFunction);
 
                     if (!executor.Execute(args))
-                        throw new ArgumentException("아니 " + args[0] + "은(는) 안산에도 없는 명령언데;;");
+                        throw new ArgumentException("엄;; " + args[0] + "은(는) 안산에도 없다;;");
                 }
                 catch (JMLReturnSignal) when (allowReturn)
                 {
@@ -115,7 +115,7 @@ namespace jaeminlang
                 }
                 catch (JMLReturnSignal)
                 {
-                    throw new InvalidOperationException("여기서 음... 쓰면 어떡해;;");
+                    throw new InvalidOperationException("여기선 음... << 이거 못쓴다");
                 }
                 catch (Exception e)
                 {
@@ -133,13 +133,13 @@ namespace jaeminlang
         private object?[] InvokeFunction(string name, string[] rawArgs)
         {
             Function function = Functions.GetRequired(name);
-            return function.owner.InvokeRegisteredFunction(name, function, rawArgs);
+            return function.owner.InvokeRegisteredFunction(function, rawArgs);
         }
 
-        private object?[] InvokeRegisteredFunction(string name, Function function, string[] rawArgs)
+        private object?[] InvokeRegisteredFunction(Function function, string[] rawArgs)
         {
             if (function.parameters.Length != rawArgs.Length)
-                throw new ArgumentException(name + " 함수 인수 개수가 안맞잖아;;");
+                throw new ArgumentException("엄 키워드에 인수가 없노");
 
             object?[] resolvedArgs = new object?[rawArgs.Length];
             for (int i = 0; i < rawArgs.Length; i++)
@@ -168,7 +168,7 @@ namespace jaeminlang
                 return;
 
             if (!File.Exists(filePath))
-                throw new NullReferenceException("아니 없는 파일이잖아;;");
+                throw new NullReferenceException("파일이 없노!!!!! 줴줴이야");
 
             JMLParser parser = new(filePath);
             parser.RegisterFunctions();

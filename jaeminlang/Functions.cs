@@ -35,7 +35,7 @@ namespace jaeminlang
 
         public static Function GetRequired(string key)
         {
-            return GetValue(key) ?? throw new ArgumentNullException(key + " 함수가 정의가 안됐잖아;;");
+            return GetValue(key) ?? throw new ArgumentNullException(paramName: null, message: key + "는 없는 함수다;;");
         }
     }
 }
