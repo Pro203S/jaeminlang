@@ -480,6 +480,10 @@ by. [holy0unjinx](https://github.com/holy0unjinx)
 
 ## 업데이트 로그
 
+### v1.4.0
+
+- 오류 메시지 개선
+
 ### v1.3.0
 
 - [재민](#숫자-입력-재민) 키워드 개선
