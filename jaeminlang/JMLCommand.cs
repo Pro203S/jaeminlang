@@ -25,7 +25,7 @@ namespace jaeminlang
 
             if (executor.Execute(cmdName)) return;
 
-            throw new ArgumentException("엄;; " + cmdName + "은(는) 안산에도 없다;;");
+            throw new JMLException("엄;; " + cmdName + "은(는) 안산에도 없다;;", null, null);
         }
     }
 }

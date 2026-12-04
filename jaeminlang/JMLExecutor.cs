@@ -84,10 +84,7 @@ namespace jaeminlang
 
             string[] values = (Console.ReadLine() ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (values.Length != args.Length - 1)
-            {
-                ConsoleUtils.HandleError("엄 갯수 안맞는건 좀");
-                Environment.Exit(1);
-            }
+                throw new JMLException("엄 갯수 안맞는건 좀", null, null) { IsFatal = true };
 
             double[] numbers = Array.ConvertAll(values, value => (double)Convert.ToInt64(value));
             for (int i = 0; i < numbers.Length; i++)

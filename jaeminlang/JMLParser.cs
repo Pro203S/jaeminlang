@@ -50,7 +50,17 @@ namespace jaeminlang
 
                 if (args[0] == "팝콘")
                 {
-                    ImportLibrary(args.Length > 1 ? args[1] : throw new NullReferenceException("엄 키워드에 인수가 없노"));
+                    if (args.Length < 2)
+                        throw new JMLException("엄 키워드에 인수가 없노", _filepath, i + 1);
+
+                    try
+                    {
+                        ImportLibrary(args[1]);
+                    }
+                    catch (Exception e) when (e is not JMLException { Line: not null })
+                    {
+                        throw JMLException.FromException(e, _filepath, i + 1);
+                    }
                     continue;
                 }
 
@@ -58,7 +68,7 @@ namespace jaeminlang
                     continue;
 
                 if (args.Length < 2)
-                    throw new NullReferenceException("엄 키워드에 인수가 없노");
+                    throw new JMLException("엄 키워드에 인수가 없노", _filepath, i + 1);
 
                 bool alreadyDefined = Functions.Contains(args[1]);
                 int returnLine = i + 1;
@@ -68,7 +78,7 @@ namespace jaeminlang
                 {
                     if (alreadyDefined)
                         continue;
-                    throw new ArgumentException("함수를 못끝내노");
+                    throw new JMLException("함수를 못끝내노", _filepath, i + 1);
                 }
                 if (!alreadyDefined)
                 {
@@ -107,23 +117,15 @@ namespace jaeminlang
                         return VariableUtils.ResolveReturnValues(args.AsSpan(1), Functions.Contains, InvokeFunction);
 
                     if (!executor.Execute(args))
-                        throw new ArgumentException("엄;; " + args[0] + "은(는) 안산에도 없다;;");
+                        throw new JMLException("엄;; " + args[0] + "은(는) 안산에도 없다;;", _filepath, i + 1);
                 }
-                catch (JMLReturnSignal) when (allowReturn)
+                catch (JMLReturnSignal) when (!allowReturn)
                 {
-                    throw;
+                    throw new JMLException("여기선 음... << 이거 못쓴다", _filepath, i + 1);
                 }
-                catch (JMLReturnSignal)
+                catch (Exception e) when (e is not JMLReturnSignal and not JMLException { Line: not null })
                 {
-                    throw new InvalidOperationException("여기선 음... << 이거 못쓴다");
-                }
-                catch (Exception e)
-                {
-                    if (allowReturn)
-                        throw;
-
-                    ConsoleUtils.HandleError(e);
-                    Environment.Exit(1);
+                    throw JMLException.FromException(e, _filepath, i + 1);
                 }
             }
 

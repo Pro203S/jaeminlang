@@ -19,7 +19,7 @@ namespace jaeminlang.Utils
 
         public static void HandleError(Exception exception)
         {
-            HandleError(exception.Message);
+            JMLException.FromException(exception).logError();
         }
     }
 }
