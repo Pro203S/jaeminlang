@@ -139,7 +139,7 @@ namespace jaeminlang
                 throw new ArgumentException("엄 키워드에 인수가 없노");
 
             string data = valueTokens[0];
-            if (TypeUtils.IsExpression(data))
+            if (TypeUtils.IsExpression(data) && !TypeUtils.HasNumericPrefix(data))
             {
                 char exp = data[0];
                 string operand = data[1..];
@@ -173,8 +173,6 @@ namespace jaeminlang
                     '*' => origin * valueToCalc,
                     '/' => origin / valueToCalc,
                     '^' => Math.Pow(origin, valueToCalc),
-                    '$' => origin,
-                    '~' => Math.Round(origin, 0),
                     _ => throw new ArgumentException("엄 이 수식 뭐죠? 줴줴이야")
                 };
                 SetTargetValue(key, result);
@@ -223,7 +221,11 @@ namespace jaeminlang
             double val1 = VariableUtils.ResolveNumberValue(rawVal1);
             double val2 = VariableUtils.ResolveNumberValue(rawVal2);
 
-            if (!int.TryParse(rawGoTo, out int goTo))
+            int goTo;
+            bool hasLineNumber = TypeUtils.HasNumericPrefix(rawGoTo)
+                ? TypeUtils.TryConvertToInt32(VariableUtils.ResolveNumberValue(rawGoTo), out goTo)
+                : int.TryParse(rawGoTo, out goTo);
+            if (!hasLineNumber)
                 throw new ArgumentException(rawGoTo + "엄 숫자가 아니노!! 줴줴이야");
 
             if (Math.Abs(val1 - val2) > TypeUtils.NumericEpsilon)

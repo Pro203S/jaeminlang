@@ -36,9 +36,31 @@ namespace jaeminlang.Utils
             return left == right || Math.Abs(left - right) <= NumericEpsilon;
         }
 
+        internal static bool TryConvertToInt32(double number, out int integer)
+        {
+            if (number >= int.MinValue && number <= int.MaxValue && number == Math.Truncate(number))
+            {
+                integer = (int)number;
+                return true;
+            }
+
+            integer = default;
+            return false;
+        }
+
         public static bool IsExpression(string n)
         {
-            return !string.IsNullOrEmpty(n) && n[0] is '+' or '-' or '/' or '*' or '^' or '$' or '~';
+            return !string.IsNullOrEmpty(n) && (n[0] is '+' or '-' or '/' or '*' or '^' || IsNumericPrefix(n[0]));
+        }
+
+        internal static bool HasNumericPrefix(string token)
+        {
+            return token.Length > 0 && IsNumericPrefix(token[0]);
+        }
+
+        internal static bool IsNumericPrefix(char prefix)
+        {
+            return prefix is '$' or '~';
         }
 
         public static bool IsStringLiteral(string token)

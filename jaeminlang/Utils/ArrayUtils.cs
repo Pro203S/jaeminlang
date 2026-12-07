@@ -81,14 +81,24 @@ namespace jaeminlang.Utils
             if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out int literalIndex))
                 return literalIndex;
 
-            if (!Variables.TryGetValue(token, out object? rawIndex))
-                throw new ArgumentNullException(paramName: null, message: token + "이(가) 정의가 안됐노루;;");
+            string error = token + "는 배열 인덱스로 못쓰노루;;";
+            double index;
+            if (TypeUtils.HasNumericPrefix(token))
+            {
+                index = VariableUtils.ResolveNumberValue(token);
+            }
+            else
+            {
+                if (!Variables.TryGetValue(token, out object? rawIndex))
+                    throw new ArgumentNullException(paramName: null, message: token + "이(가) 정의가 안됐노루;;");
 
-            double index = FormatUtils.ConvertToNumber(rawIndex, token + "는 배열 인덱스로 못쓰노루;;");
-            if (!double.IsFinite(index) || index != Math.Truncate(index) || index < int.MinValue || index > int.MaxValue)
-                throw new InvalidCastException(token + "는 배열 인덱스로 못쓰노루;;");
+                index = FormatUtils.ConvertToNumber(rawIndex, error);
+            }
 
-            return (int)index;
+            if (!TypeUtils.TryConvertToInt32(index, out int integer))
+                throw new InvalidCastException(error);
+
+            return integer;
         }
     }
 }

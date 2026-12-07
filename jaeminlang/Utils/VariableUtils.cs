@@ -31,22 +31,7 @@ namespace jaeminlang.Utils
 
         public static object? ResolveAssignableValue(string token)
         {
-            if (token == "여친")
-                return null;
-
-            if (TypeUtils.IsStringLiteral(token))
-                return token[1..^1];
-
-            if (TypeUtils.TryParseNumberLiteral(token, out double number))
-                return number;
-
-            if (token.Contains('.'))
-                return CollectionUtils.ResolveCollectionItemValue(token);
-
-            if (!Variables.TryGetValue(token, out object? value))
-                throw new ArgumentNullException(paramName: null, message: "없는 변수 썼음 ㅁㅌㅊ?");
-
-            return value;
+            return ResolveValue(token, allowMissing: false);
         }
 
         public static string ResolveOutput(string token)
@@ -56,11 +41,19 @@ namespace jaeminlang.Utils
 
         public static object? ResolveOptionalValue(string token)
         {
+            return ResolveValue(token, allowMissing: true);
+        }
+
+        private static object? ResolveValue(string token, bool allowMissing)
+        {
             if (token == "여친")
                 return null;
 
             if (TypeUtils.IsStringLiteral(token))
                 return token[1..^1];
+
+            if (TypeUtils.HasNumericPrefix(token))
+                return ResolveNumberValue(token);
 
             if (TypeUtils.TryParseNumberLiteral(token, out double number))
                 return number;
@@ -68,18 +61,31 @@ namespace jaeminlang.Utils
             if (token.Contains('.'))
                 return CollectionUtils.ResolveCollectionItemValue(token);
 
-            return Variables.GetValue(token);
+            if (!Variables.TryGetValue(token, out object? value) && !allowMissing)
+                throw new ArgumentNullException(paramName: null, message: "없는 변수 썼음 ㅁㅌㅊ?");
+
+            return value;
         }
 
         public static double ResolveNumberValue(string token)
         {
-            if (TypeUtils.TryParseNumberLiteral(token, out double number))
-                return number;
+            int operandStart = 0;
+            bool round = false;
+            while (operandStart < token.Length && TypeUtils.IsNumericPrefix(token[operandStart]))
+            {
+                round |= token[operandStart] == '~';
+                operandStart++;
+            }
 
-            if (token.Contains('.'))
-                return FormatUtils.ConvertToNumber(CollectionUtils.ResolveCollectionItemValue(token), token + "은(는) 숫자가 아니다;;");
+            string operand = token[operandStart..];
+            if (!TypeUtils.TryParseNumberLiteral(operand, out double number))
+            {
+                number = operand.Contains('.')
+                    ? FormatUtils.ConvertToNumber(CollectionUtils.ResolveCollectionItemValue(operand), operand + "은(는) 숫자가 아니다;;")
+                    : GetNumberValue(operand);
+            }
 
-            return GetNumberValue(token);
+            return round ? Math.Round(number, 0) : number;
         }
 
         public static object? ResolveSingleValue(string[] tokens, Func<string, bool>? functionExists, Func<string, string[], object?[]>? invokeFunction) => ResolveSingleValue(tokens.AsSpan(), functionExists, invokeFunction);
