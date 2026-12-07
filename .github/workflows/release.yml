@@ -60,10 +60,6 @@ jobs:
       fail-fast: false
       matrix:
         release: ${{ fromJSON(needs.detect.outputs.releases) }}
-    env:
-      VERSION: ${{ matrix.release.version }}
-      RELEASE_SHA: ${{ matrix.release.sha }}
-
     steps:
       - name: Checkout release commit
         uses: actions/checkout@v7
@@ -203,14 +199,16 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ matrix.release.version }}
+          RELEASE_SHA: ${{ matrix.release.sha }}
         run: |
           set -euo pipefail
 
-          ANCHOR="${VERSION//./}"
+          ANCHOR="${RELEASE_VERSION//./}"
           NOTES="[업데이트 로그](https://github.com/Pro203S/jaeminlang#$ANCHOR)"
 
-          gh release create "$VERSION" \
+          gh release create "$RELEASE_VERSION" \
             artifacts/*.zip \
             --target "$RELEASE_SHA" \
-            --title "$VERSION" \
+            --title "$RELEASE_VERSION" \
             --notes "$NOTES"
