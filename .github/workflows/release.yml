@@ -1,0 +1,140 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.detect.outputs.releases }}
+    steps:
+      - name: Checkout master for manual run
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect release commits
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            RELEASES=$(git log --format='%H%x09%s' | jq -Rnc '
+              [inputs
+              | capture("^(?<sha>[0-9a-f]+)\trelease: (?<version>v[0-9]+\\.[0-9]+\\.[0-9]+)$")]
+              | .[:1]
+            ')
+          else
+            RELEASES=$(jq -c '
+              [.commits[]? | {
+                sha: .id,
+                subject: (.message | split("\n")[0] | sub("\r$"; ""))
+              }
+              | select(.subject | test("^release: v[0-9]+\\.[0-9]+\\.[0-9]+$"))
+              | {sha, version: (.subject | sub("^release: "; ""))}]
+              | reverse | unique_by(.version)
+            ' "$GITHUB_EVENT_PATH")
+
+          fi
+
+          echo "releases=$RELEASES" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: detect
+    if: ${{ needs.detect.outputs.releases != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.detect.outputs.releases) }}
+    env:
+      VERSION: ${{ matrix.release.version }}
+      RELEASE_SHA: ${{ matrix.release.sha }}
+
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.release.sha }}
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish and compress
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PROJECT="./jaeminlang/jaeminlang.csproj"
+          CONFIG="Release"
+
+          RIDS=(
+            "win-x64"
+            "win-x86"
+            "win-arm64"
+            "osx-x64"
+            "osx-arm64"
+            "linux-x64"
+            "linux-arm64"
+            "linux-arm"
+            "linux-musl-x64"
+            "linux-musl-arm64"
+          )
+
+          mkdir -p publish artifacts
+
+          for RID in "${RIDS[@]}"; do
+            OUTPUT_DIR="./publish/$RID"
+            ZIP_PATH="./artifacts/$RID.zip"
+
+            echo "Publishing for $RID..."
+
+            dotnet publish "$PROJECT" \
+              -c "$CONFIG" \
+              -r "$RID" \
+              --self-contained true \
+              -p:PublishSingleFile=true \
+              -o "$OUTPUT_DIR"
+
+            echo "Compressing $RID..."
+            rm -f "$ZIP_PATH"
+
+            (
+              cd "$OUTPUT_DIR"
+              zip -r "../../artifacts/$RID.zip" .
+            )
+
+            echo "$RID done!"
+          done
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          ANCHOR="${VERSION//./}"
+          NOTES="[업데이트 로그](https://github.com/Pro203S/jaeminlang#$ANCHOR)"
+
+          gh release create "$VERSION" \
+            artifacts/*.zip \
+            --target "$RELEASE_SHA" \
+            --title "$VERSION" \
+            --notes "$NOTES"
