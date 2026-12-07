@@ -123,19 +123,70 @@ jobs:
 
           mkdir -p publish artifacts
 
+          # Isolate the NuGet configuration and cache from the runner.
+          NUGET_CONFIG="$RUNNER_TEMP/jaeminlang.NuGet.Config"
+          export NUGET_PACKAGES="$(mktemp -d "$RUNNER_TEMP/jaeminlang-nuget.XXXXXX")"
+
+          cat > "$NUGET_CONFIG" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
+            </packageSources>
+          </configuration>
+          XML
+
+          echo "Checking NuGet.org connectivity..."
+          if ! curl --fail --silent --show-error --location \
+            --connect-timeout 10 --max-time 30 \
+            https://api.nuget.org/v3/index.json -o /dev/null; then
+            echo "::warning::NuGet.org service index is not reachable via curl; attempting restore anyway."
+          fi
+
           for RID in "${RIDS[@]}"; do
             OUTPUT_DIR="./publish/$RID"
             ZIP_PATH="./artifacts/$RID.zip"
 
             echo "Publishing for $RID..."
 
-            dotnet publish "$PROJECT" \
+            BUILD_LOG="$RUNNER_TEMP/publish-$RID.log"
+
+            if ! dotnet publish "$PROJECT" \
               -c "$CONFIG" \
               -r "$RID" \
               --self-contained true \
               -p:PublishSingleFile=true \
-              --verbosity normal \
-              -o "$OUTPUT_DIR"
+              -p:RestoreConfigFile="$NUGET_CONFIG" \
+              -p:RestoreForce=true \
+              -p:RestoreNoHttpCache=true \
+              --tl:off \
+              --verbosity diagnostic \
+              -o "$OUTPUT_DIR" > "$BUILD_LOG" 2>&1; then
+
+              echo "::group::Relevant MSBuild and NuGet diagnostics for $RID"
+              grep -Ei 'error ([A-Z]+[0-9]+|:)|exception:|failed to (restore|download)|unable to (load|find|resolve)|could not (find|resolve|load)|feeds used|package download|NU[0-9]{4}' "$BUILD_LOG" | tail -n 100 || true
+              echo "::endgroup::"
+
+              ASSETS="$(dirname "$PROJECT")/obj/project.assets.json"
+              if [[ -f "$ASSETS" ]]; then
+                echo "::group::NuGet assets restore details"
+                jq '{
+                  logs: (.logs // []),
+                  sources: ((.project.restore.sources // {}) | keys),
+                  downloadDependencies: [
+                    (.project.frameworks // {})[] |
+                    (.downloadDependencies // [])[]
+                  ]
+                }' "$ASSETS" || true
+                echo "::endgroup::"
+              else
+                echo "::warning::project.assets.json was not generated."
+              fi
+
+              echo "::error::Publishing for $RID failed."
+              exit 1
+            fi
 
             echo "Compressing $RID..."
             rm -f "$ZIP_PATH"
